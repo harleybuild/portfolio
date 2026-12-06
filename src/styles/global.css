@@ -20,6 +20,11 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Sticky-note yellow highlight when selecting text */
+  ::selection {
+    background: #f6de8a;
+    color: #22302c;
+  }
 }
 
 @utility max-w-app {

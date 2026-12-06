@@ -10,25 +10,25 @@
   --font-app: var(--font-google-sans-code);
 }
 
-/* Light theme values */
+/* Light theme values — whiteboard: warm paper, green-black ink, red pen */
 :root,
 [data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
+  --background: #fbf6e9;
+  --foreground: #22302c;
+  --accent: #c65d3b;
   --accent-foreground: #ffffff;
-  --muted: #e6e6e6;
-  --muted-foreground: #6b7280;
-  --border: #ece9e9;
+  --muted: #eae3d0;
+  --muted-foreground: #6b5e45;
+  --border: #eae3d0;
 }
 
-/* Dark theme values */
+/* Dark theme values — whiteboard after dark: deep green-black, lighter red pen */
 [data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
+  --background: #1d2a26;
+  --foreground: #f5efe0;
+  --accent: #de8266;
   --accent-foreground: #ffffff;
-  --muted: #343f60;
-  --muted-foreground: #afb9ca;
-  --border: #ab4b08;
+  --muted: #2a3b34;
+  --muted-foreground: #9aa8a0;
+  --border: #3a4a44;
 }
