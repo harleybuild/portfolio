@@ -34,7 +34,7 @@ export default {
     recentPosts: "最新文章",
     allPosts: "全部文章",
     intro:
-      "后端和云计算工程师，干了 12 年，其中几年在头部云厂商跑 IaaS 平台，60 万台物理机，500 万台以上的虚拟机和容器。现在主要做两件事：帮人建网站，帮团队在自己的机器上跑 AI。",
+      "后端和云计算工程师，干了 12 年，其中 8 年在头部云厂商跑 IaaS 平台，60 万台物理机，500 万台以上的虚拟机和容器。现在独立开发，做 AI 应用运维 RelayOps 和本地视频工具 Local Video Studio。",
     introPrefix: "可以看看",
     aboutLink: "关于",
     introMiddle: "，或者直接读",

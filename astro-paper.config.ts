@@ -4,7 +4,7 @@ export default defineAstroPaperConfig({
   site: {
     url: "https://harleybuild.github.io/",
     title: "Harley — Cloud-Native Engineer & Web Developer",
-    description: "Backend and cloud engineer, 12 years in. Several years running IaaS at a leading cloud vendor. Building websites and AI infrastructure.",
+    description: "Backend and cloud engineer, 12 years in. Eight years running IaaS at a leading cloud vendor. Now building RelayOps and Local Video Studio.",
     author: "Harley",
     profile: "https://github.com/harleybuild",
     ogImage: "default-og.jpg",
