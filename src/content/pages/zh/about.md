@@ -19,7 +19,7 @@ description: "关于 Harley——后端工程师，12 年经验，8 年头部云
 
 **老雷的AI白板** — 我的中文视频系列，白板讲 AI 部署、工具用法和那些没人提前告诉你的坑。一周一条长视频，文字版在博客里。
 
-另外还在做网站，主要是 Shopify 和 WordPress，合适的话也用 Astro，也帮团队在自己的机器上跑 AI 模型。
+另外还在做网站，主要是 Shopify 和 WordPress，合适的话也用 Astro。也帮团队在自己的 Kubernetes 集群上部署和运行 AI 模型，一起探索 SaaS。
 
 ### 背景
 

@@ -19,7 +19,7 @@ These days I'm an indie developer. The goal is simple: software that keeps earni
 
 **老雷的AI白板** — my Chinese video series: whiteboard explainers on AI deployment, tools, and the pitfalls nobody warns you about. One long video a week, with a written version here on the blog.
 
-I also still build websites — mostly Shopify and WordPress, sometimes Astro — and help teams run AI models on hardware they control.
+I also still build websites — mostly Shopify and WordPress, sometimes Astro. And I help teams deploy and run AI models on their own Kubernetes clusters, and explore SaaS with them.
 
 ### Background
 
