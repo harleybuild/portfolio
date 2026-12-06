@@ -2,7 +2,7 @@
 title: "How many tokens does an AI video burn? This one: zero"
 description: "No video model rendered a single frame of this video. Code drew it locally, frame by frame. The model only reads the script and plans the shots; local code does the drawing."
 pubDatetime: 2026-12-05T00:00:00Z
-modDatetime: 2026-12-06T17:33:00Z
+modDatetime: 2026-12-06T18:45:00Z
 tags: ["video", "local-render", "ai"]
 ---
 
@@ -38,7 +38,7 @@ Three pieces: HTML draws the picture, Playwright screenshots it frame by frame, 
 
 Here's a gotcha. The template ships with demo copy, and if you don't replace it, it performs the demo. I tried it on a RAG script once and it drew me the sun and the earth, titled "Why do we have seasons?"
 
-The split of labour is simple: the model only reads the script and hands back a storyboard spec — which nodes, which relationships, when each appears. Local code draws from the spec and doesn't think about a single frame.
+The work splits cleanly: the model only reads the script and hands back a storyboard spec — which nodes, which relationships, when each appears. Local code draws from the spec and doesn't think about a single frame.
 
 Two ways to split the script. Simple script, split it yourself. Can't be bothered, let the model split it. Mine talks to Gemini through my own account auth. One script per episode, the usage is so small it's basically noise. You can edit every scene after the split, and your edits win. The model won't overwrite them.
 
@@ -66,4 +66,4 @@ Rendering locally: zero. Music synthesized locally: zero. The only things that c
 
 *Episode 1, finished: 61 seconds, 9.0 MB, film.mp4.*
 
-After building it, my take is that explainer videos don't need text-to-video at all. Let the model understand, let the code draw. Each does its own job, and that's what makes it steady.
+After building it, my take is that explainer videos don't need text-to-video at all. The model understands the script, the code draws the frames, and each sticks to its own job. That's what makes it steady.

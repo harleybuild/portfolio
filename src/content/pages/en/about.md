@@ -19,11 +19,11 @@ These days I'm an indie developer. The goal is simple: software that keeps earni
 
 **老雷的AI白板** — my Chinese video series: whiteboard explainers on AI deployment, tools, and the pitfalls nobody warns you about. One long video a week, with a written version here on the blog.
 
-I also still build websites — mostly Shopify and WordPress, sometimes Astro. And I help teams deploy and run AI models on their own Kubernetes clusters, and explore SaaS with them.
+I also still build websites, mostly Shopify and WordPress, sometimes Astro. On the consulting side I help teams deploy and run AI models on their own Kubernetes clusters, and explore SaaS with them.
 
 ### Background
 
-Eight years at a leading cloud vendor as tech lead of the IaaS platform. Before that, two years at a major internet company writing Go for the maps navigation backend. Before that, container deployment tooling at IBM. That's where I caught the infrastructure bug.
+Eight years at a leading cloud vendor as tech lead of the IaaS platform. Before that I spent two years at a major internet company writing Go for the maps navigation backend, and before that I was doing container deployment tooling at IBM. That's where I caught the infrastructure bug.
 
 ### Tech I use day to day
 

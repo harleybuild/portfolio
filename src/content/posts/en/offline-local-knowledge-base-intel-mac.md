@@ -2,12 +2,12 @@
 title: "A knowledge base that works with the network unplugged"
 description: "I put contracts, policies and quotes into a local RAG stack on a CPU-only Intel Mac. Here's the setup that worked and the five things that wasted my time."
 pubDatetime: 2026-11-26T04:00:00Z
-modDatetime: 2026-11-26T05:30:00Z
+modDatetime: 2026-12-06T18:45:00Z
 tags: ["ai", "local-llm", "rag"]
 draft: false
 ---
 
-I've spent 11 years building infrastructure, most of it around automation. Recently I wanted to ask questions about my own contracts and internal docs without shipping anything to a cloud API. So I tried the fully local route on an Intel Mac with no discrete GPU.
+I've spent 12 years building infrastructure, most of it around automation. Recently I wanted to ask questions about my own contracts and internal docs without shipping anything to a cloud API. So I tried the fully local route on an Intel Mac with no discrete GPU.
 
 It runs offline. Answers take tens of seconds, and the model still invents things if the prompt lets it. This is the setup I settled on, plus the parts that cost me time.
 
