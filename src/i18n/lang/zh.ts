@@ -33,6 +33,13 @@ export default {
     featured: "精选",
     recentPosts: "最新文章",
     allPosts: "全部文章",
+    intro:
+      "后端和云计算工程师，干了 12 年，其中几年在头部云厂商跑 IaaS 平台，60 万台物理机，500 万台以上的虚拟机和容器。现在主要做两件事：帮人建网站，帮团队在自己的机器上跑 AI。",
+    introPrefix: "可以看看",
+    aboutLink: "关于",
+    introMiddle: "，或者直接读",
+    blogLink: "博客",
+    introSuffix: "。",
   },
   footer: {
     copyright: "版权所有",

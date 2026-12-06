@@ -1,0 +1,69 @@
+---
+title: "How many tokens does an AI video burn? This one: zero"
+description: "No video model rendered a single frame of this video. Code drew it locally, frame by frame. The model only reads the script and plans the shots; local code does the drawing."
+pubDatetime: 2026-12-05T00:00:00Z
+modDatetime: 2026-12-06T17:33:00Z
+tags: ["video", "local-render", "ai"]
+---
+
+import VideoEmbed from "@/components/VideoEmbed.astro";
+import { Image } from "astro:assets";
+import renderPanel from "@/assets/blog/render-panel.png";
+import studioHome from "@/assets/blog/studio-home.png";
+import finalFilm from "@/assets/blog/final-film.png";
+
+<VideoEmbed platform="bilibili" id="BV1wJCAzuEEi" title="How many tokens does an AI video burn? This one: zero" />
+
+Nothing in this video — not one frame, not one note of the music — came from a video generation model. Code drew it locally, frame by frame.
+
+## Why not text-to-video
+
+I make explainer videos, and the visuals have to track the script exactly. Whatever sentence I'm on, the picture has to be on that step.
+
+Text-to-video is the wrong tool for that. Never mind the per-second billing. Change one word and you re-roll the whole clip, and the new roll might not behave. Explainers need control, not a slot machine.
+
+## The principle: a frame is a pure function of time
+
+The whole thing rests on one idea: give me a time t, and I can compute what that frame looks like. In code that's `renderFrame(t)` — time in, frame out.
+
+Same t, same frame, every time. So the approach is dumb and sturdy: screenshot it frame by frame, then stitch the frames into a video. 30 frames a second, 61 seconds is 1830 frames, all computed locally.
+
+Three pieces: HTML draws the picture, Playwright screenshots it frame by frame, FFmpeg stitches it together. The music isn't stock audio either. Numpy synthesizes it locally, and the beat shares the same time constants as the visuals.
+
+<Image src={renderPanel} alt="The render panel: 16:9, 1920×1080, 30fps, timeline split by segment and full film" />
+
+*The render panel: 16:9, 1920×1080, 30fps, timeline split by segment and full film.*
+
+## The local template doesn't know what you're talking about
+
+Here's a gotcha. The template ships with demo copy, and if you don't replace it, it performs the demo. I tried it on a RAG script once and it drew me the sun and the earth, titled "Why do we have seasons?"
+
+The split of labour is simple: the model only reads the script and hands back a storyboard spec — which nodes, which relationships, when each appears. Local code draws from the spec and doesn't think about a single frame.
+
+Two ways to split the script. Simple script, split it yourself. Can't be bothered, let the model split it. Mine talks to Gemini through my own account auth. One script per episode, the usage is so small it's basically noise. You can edit every scene after the split, and your edits win. The model won't overwrite them.
+
+## The tool is rebuilt, not used as-is
+
+The interface is built on the open-source project code-video-showcase (MIT). Upstream is templates and scripts only, no UI. The Studio, the storyboard editor, the Gemini storyboard planner all came later. The full reworked project is open source: [Local Video Studio](https://github.com/harleybuild/local-video-studio).
+
+<Image src={studioHome} alt="The Local Video Studio home page, with the official sample film on top" />
+
+*The Local Video Studio home page, with the official sample film on top.*
+
+Two modes. Narration mode, where the picture follows the voiceover line by line — good for explaining how things work. And showcase mode, no voiceover, just visuals cutting on the beat — good for product demos and openers. Same storyboard spec, both work.
+
+## What bit me
+
+The music synth failed silently once. No error, just a finished video with no sound. I only noticed when I played it. Now a failure has to make noise. Better to stop than pretend it worked.
+
+The structure got rebuilt too. Opener, big title card, flash cut, ending — that's the upstream sample's skeleton, and with everything on by default every episode looks the same. Now they're all optional pieces, all off by default. You tick the ones you want.
+
+## Cost
+
+Rendering locally: zero. Music synthesized locally: zero. The only things that cost money are the voiceover and the model reading the script, a few cents an episode. What it really costs is waiting on the render. An old Intel Mac is slow at it. You just leave it running.
+
+<Image src={finalFilm} alt="Episode 1, finished: 61 seconds, 9.0 MB, film.mp4" />
+
+*Episode 1, finished: 61 seconds, 9.0 MB, film.mp4.*
+
+After building it, my take is that explainer videos don't need text-to-video at all. Let the model understand, let the code draw. Each does its own job, and that's what makes it steady.

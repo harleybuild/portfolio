@@ -2,11 +2,11 @@ import { defineAstroPaperConfig } from "./src/types/config";
 
 export default defineAstroPaperConfig({
   site: {
-    url: "https://hellenwang.github.io/",
+    url: "https://harleybuild.github.io/",
     title: "Harley — Cloud-Native Engineer & Web Developer",
-    description: "Backend and cloud engineer, 12 years in. Six at Alibaba Cloud running IaaS. Building websites and AI infrastructure. Exploring serverless AI and multimodal generation.",
+    description: "Backend and cloud engineer, 12 years in. Several years running IaaS at a leading cloud vendor. Building websites and AI infrastructure.",
     author: "Harley",
-    profile: "https://github.com/HellenWang",
+    profile: "https://github.com/harleybuild",
     ogImage: "default-og.jpg",
     lang: "en",
     timezone: "Asia/Shanghai",
@@ -28,8 +28,8 @@ export default defineAstroPaperConfig({
     toc: true,
   },
   socials: [
-    { name: "github",   url: "https://github.com/HellenWang" },
-    { name: "mail",     url: "mailto:wanghanlin12@gmail.com" },
+    { name: "github",   url: "https://github.com/harleybuild" },
+    { name: "mail",     url: "mailto:harleyinfra7@gmail.com" },
   ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },

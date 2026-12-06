@@ -33,6 +33,13 @@ export default {
     featured: "Featured",
     recentPosts: "Recent Posts",
     allPosts: "All Posts",
+    intro:
+      "Backend and cloud engineer. 12 years in, several of them running the IaaS platform at a leading cloud vendor — 600K+ physical servers, 5M+ VMs and containers. These days I build websites and help teams run AI on hardware they control.",
+    introPrefix: "Check out my",
+    aboutLink: "about page",
+    introMiddle: "or read the",
+    blogLink: "blog",
+    introSuffix: ".",
   },
   footer: {
     copyright: "Copyright",

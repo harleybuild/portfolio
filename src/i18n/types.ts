@@ -32,6 +32,14 @@ export interface UIStrings {
     featured: string;
     recentPosts: string;
     allPosts: string;
+    /** Hero paragraph 1 (replaces the hardcoded English intro). */
+    intro: string;
+    /** Hero paragraph 2, split around the two links. */
+    introPrefix: string;
+    aboutLink: string;
+    introMiddle: string;
+    blogLink: string;
+    introSuffix: string;
   };
   footer: {
     copyright: string;

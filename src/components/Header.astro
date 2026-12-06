@@ -1,5 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCollection } from "astro:content";
 import IconUnderline from "@/assets/icons/IconUnderline.svg";
 import IconMenuDeep from "@/assets/icons/IconMenuDeep.svg";
 import IconArchive from "@/assets/icons/IconArchive.svg";
@@ -9,6 +10,9 @@ import IconMoon from "@/assets/icons/IconMoon.svg";
 import IconX from "@/assets/icons/IconX.svg";
 import LinkButton from "./LinkButton.astro";
 import { stripBase, stripLocale } from "@/utils/withBase";
+import { getPostSlug } from "@/utils/getPostPaths";
+import { getEntryLocale } from "@/utils/locale";
+import { getUniqueTags } from "@/utils/getUniqueTags";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -32,6 +36,41 @@ const isActive = (path: string) => {
   const pathArray = path.split("/").filter(p => p.trim());
   return currentPath === path || currentPathArray[0] === pathArray[0];
 };
+
+// Language switcher: same page in the other locale when it exists,
+// otherwise that locale's homepage — a post or tag without a translation
+// has no page there, so a blind prefix swap would 404.
+const otherLocale = locale === "zh" ? "en" : "zh";
+const allPosts = await getCollection("posts", ({ data }) => !data.draft);
+
+const postMatch = currentPath.match(/^\/posts\/(.+?)\/?$/);
+const tagMatch = currentPath.match(/^\/tags\/([^/]+?)(?:\/\d+)?\/?$/);
+
+let toggleHref: string;
+if (postMatch) {
+  const slug = postMatch[1];
+  const translated = allPosts.some(
+    post =>
+      getEntryLocale(post.id) === otherLocale &&
+      getPostSlug(post.id, post.filePath).replace(/^\//, "") === slug
+  );
+  toggleHref = translated
+    ? getRelativeLocaleUrl(otherLocale, `posts/${slug}`)
+    : getRelativeLocaleUrl(otherLocale, "");
+} else if (tagMatch) {
+  const tag = tagMatch[1];
+  const tagExists = getUniqueTags(
+    allPosts.filter(post => getEntryLocale(post.id) === otherLocale)
+  ).some(item => item.tag === tag);
+  toggleHref = tagExists
+    ? getRelativeLocaleUrl(otherLocale, `tags/${tag}`)
+    : getRelativeLocaleUrl(otherLocale, "tags");
+} else {
+  toggleHref = getRelativeLocaleUrl(
+    otherLocale,
+    currentPath.replace(/^\//, "")
+  );
+}
 ---
 
 <a
@@ -143,6 +182,15 @@ const isActive = (path: string) => {
             </li>
           )
         }
+        <li class="col-span-1 flex items-center justify-center">
+          <a
+            href={toggleHref}
+            class="hover:text-accent block px-2 py-1 text-center font-medium"
+            title={locale === "zh" ? "Switch to English" : "切换到中文"}
+          >
+            {locale === "zh" ? "EN" : "中文"}
+          </a>
+        </li>
         {
           features.lightAndDarkMode && (
             <li class="col-span-1 flex items-center justify-center">

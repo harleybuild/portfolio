@@ -1,18 +1,24 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
+import { LOCALES } from "./locale";
 import config from "@/config";
 
 function getPostPathSegments(filePath: string | undefined): string[] {
-  return (
+  const segments =
     filePath
       ?.replace(BLOG_PATH, "")
       .split("/")
       .filter(path => path !== "")
       .filter(path => !path.startsWith("_"))
       .slice(0, -1)
-      .map(segment => slugifyStr(segment)) ?? []
-  );
+      .map(segment => slugifyStr(segment)) ?? [];
+
+  // The first folder segment is the locale (en/zh) — routing, not part of the slug.
+  return segments.length > 0 &&
+    (LOCALES as readonly string[]).includes(segments[0])
+    ? segments.slice(1)
+    : segments;
 }
 
 function getIdSlug(id: string): string {

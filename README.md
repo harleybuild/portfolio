@@ -1,6 +1,6 @@
 # Harley — Portfolio & Blog
 
-> Cloud-Native Engineer & Web Developer | Ex-Alibaba Cloud Tech Lead
+> Cloud-Native Engineer & Web Developer | Ex-IaaS Tech Lead, Leading Cloud Vendor
 
 Bilingual (EN/ZH) portfolio and blog built with AstroPaper.
 

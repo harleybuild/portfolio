@@ -5,6 +5,7 @@ import satori from "satori";
 import sharp from "sharp";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import { getPostSlug } from "@/utils/getPostPaths";
+import { getEntryLocale, localeParam } from "@/utils/locale";
 import { postFilter } from "@/utils/postFilter";
 import config from "@/config";
 
@@ -18,7 +19,10 @@ export async function getStaticPaths() {
   );
 
   return posts.map(post => ({
-    params: { slug: getPostSlug(post.id, post.filePath) },
+    params: {
+      locale: localeParam(getEntryLocale(post.id)),
+      slug: getPostSlug(post.id, post.filePath),
+    },
     props: post,
   }));
 }

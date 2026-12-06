@@ -122,4 +122,4 @@ This is a good fit for a few dozen to a few hundred contracts, policies, quote s
 
 It's a bad fit if you want instant replies or multi-step arithmetic. On CPU, a 3B model often takes tens of seconds to answer. Cross-document fine-grained comparison and classification into close numeric ranges will trip it up. For that, I'd rather use a bigger model with a bigger machine.
 
-If you're trying the same thing, the settings above are the ones that actually ran on my Intel Mac. Questions or war stories: [wanghanlin12@gmail.com](mailto:wanghanlin12@gmail.com).
+If you're trying the same thing, the settings above are the ones that actually ran on my Intel Mac. Questions or war stories: [harleyinfra7@gmail.com](mailto:harleyinfra7@gmail.com).

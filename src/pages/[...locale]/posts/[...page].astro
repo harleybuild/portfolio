@@ -9,12 +9,19 @@ import Card from "@/components/Card.astro";
 import Footer from "@/components/Footer.astro";
 import Pagination from "@/components/Pagination.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { LOCALES, localeParam } from "@/utils/locale";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: config.posts.perPage });
+
+  return LOCALES.flatMap(locale =>
+    paginate(getSortedPosts(posts, locale), {
+      params: { locale: localeParam(locale) },
+      pageSize: config.posts.perPage,
+    })
+  );
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
