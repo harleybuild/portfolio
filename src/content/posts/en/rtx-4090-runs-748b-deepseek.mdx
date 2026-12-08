@@ -1,0 +1,134 @@
+---
+title: "One RTX 4090 Runs a 748B DeepSeek. The Truth Isn't in the GPU, It's in the Memory"
+description: "Axel Labs ran the full 748B DeepSeek on a single RTX 4090. The numbers check out, but the headline hides the most expensive part. This post fills in what the video didn't have room for: how to verify the receipts, why the speed takes a hit, and whether you could do the same."
+pubDatetime: 2026-12-08T00:00:00Z
+tags: ["deepseek", "local-deployment", "ai"]
+---
+
+import VideoEmbed from "@/components/VideoEmbed.astro";
+import { Image } from "astro:assets";
+import ep02Cover from "@/assets/blog/ep02-cover-16x9.jpg";
+import ep02Datacard from "@/assets/blog/ep02-datacard.jpg";
+
+<VideoEmbed platform="bilibili" id="BV1NvkXzEE7q" title="One RTX 4090 Runs 748B DeepSeek? A 510GB Model Won't Fit in 24GB of VRAM — the Truth Is in the Memory" />
+
+One gaming GPU holds the entire DeepSeek? Don't believe it yet.
+
+This is a demo post Axel Labs published on December 3. The full 748B-parameter DeepSeek-V4.1-Flash, running on a single RTX 4090. The video is 3 minutes 19 seconds and only covers the three numbers that matter most. This post fills in everything the video didn't have room for: what the post actually did, where the numbers come from, why it works at all, and what it means for a normal person.
+
+<Image src={ep02Cover} alt="Episode 2 cover: one gaming GPU — can it hold the whole DeepSeek? It can't" />
+
+*Episode 2 cover. The red text — "it won't fit" — is the whole conclusion.*
+
+## The short version
+
+Three sentences.
+
+The model is 510GB. The GPU has 24GB. It doesn't fit. The model actually lives in memory: 468GB. The whole machine costs $30,000 and up, and memory alone is about $26,000 of that.
+
+Speed takes a hit too. Long code generation runs at 79 tokens a second, short questions average 42.8, and a 128K log retrieval waited 197 seconds for its first word.
+
+The headline didn't lie to you — the model really runs. But it didn't tell you everything either. The most expensive, most important part isn't in the headline. You have to scroll down to the hardware list to find it.
+
+## What did they actually do
+
+Axel Labs did one thing: take one machine, load one complete large model, and measure what it runs like.
+
+The model is DeepSeek-V4.1-Flash, 748B parameters, official weights 510.3GB in FP8 plus MXFP4 mixed precision. That's the official weight size, no further compression. A lot of people hear "one card runs 748B" and assume they shrank the model. They didn't. 510GB is the model as-is.
+
+The machine has one AMD EPYC 9534, a 64-core, 128-thread server CPU, single socket. Launch price $8,803; loose chips go for a little over $3,000 now. Memory is 468GB, and 468.1 GiB of it stays resident while the model runs, with 0 swap. Four RTX 4090s are installed, but only one is used. The other three sat at 1 MiB of VRAM each with 0% utilization while recording. The card actually running the model used 22.7GB out of 24GB.
+
+Just reading that spec sheet tells you the machine isn't what the headline makes you picture. 468GB of memory alone — a normal home PC has 32GB, maybe 64GB.
+
+## The first number: VRAM
+
+Think of the model as a library, 510GB in total. The GPU is a small desk, 24GB. You can't spread a whole library across one desk.
+
+So the model doesn't live on the GPU. It lives in the big warehouse next door — memory, 468GB. While it runs, the GPU fetches only the part it needs from the warehouse, computes on it, then clears space for the next batch.
+
+Keep that analogy in mind. We'll need it again when we do the math.
+
+## The second number: cost
+
+The whole machine is $30,000 and up, memory about $26,000. Neither number is an official price — both are community estimates. The original post doesn't list motherboard, disk, or power supply models or prices, and I'm not going to make them up.
+
+But one thing is certain: the expensive part here is the memory, not the GPU. 468GB of server memory is where the money goes. The headline says "one card," and the $26,000 of memory just disappears from the story.
+
+The machine already had four 4090s in it, and the demo only used one. "One card" is technically true. But that one card sits in a machine that came with four cards and 468GB of memory.
+
+## The third number: speed
+
+A token is the basic unit a model speaks in. One token isn't exactly one character. Speed is measured in tokens per second — bigger is faster.
+
+The long code generation run produced 6,862 tokens in 91.61 seconds, about 79 tokens per second, with thinking mode off. 18 short requests averaged 42.81 tokens per second. A 128K-token log retrieval got all three values right, but the first word took 196.90 seconds, with thinking mode on. The 197 seconds in the video is that number.
+
+Put the three together and it gets interesting. Long code at 79, short questions at 42.8, retrieval waiting 197 seconds for the first word. Why is long code faster than short questions? Why does retrieval wait so long?
+
+Probably fixed overhead. A short question gets back a few dozen words, and the cost of processing the question and moving weights up front gets spread across those few dozen words, so it looks huge. Long code spits out 6,862 words in one go, the upfront cost gets spread thin, and the average speed goes up. Retrieval waits for its first word because a 128K context has to be processed in full first, and thinking mode is on — the model has to think it through before it says the first word, so of course the wait is long.
+
+So the speed penalty isn't the model being bad. It's the moving that drags. The warehouse is far from the desk, and every fetch is a trip.
+
+## Why it works at all
+
+Here's something the video only mentioned in passing: MoE.
+
+748B is the total. An MoE model only uses a small subset of experts at a time; the rest sit idle. Like a library where you only open a few books at once and the rest stay on the shelves. So the weights that actually need to move onto the card each time are far less than 510GB. That's why a 24GB card can run it at all — the amount being moved was never that large.
+
+A question a lot of people ask: is this the same thing as CPU offload? Roughly, yes. Both are "weights don't fit in VRAM, so put them in memory and move them up when needed." The difference is who does the work. Typical CPU offload hands some layers to the CPU to compute, and the CPU is slow, so speed falls off a cliff. Axel's setup has the GPU do all the computing. Memory is just a warehouse, weights move up as needed, and the CPU doesn't compute anything.
+
+But however sparse MoE is, moving is still the bottleneck. PCIe lanes and memory bandwidth are only so wide, and weights trickle through. 79 tokens a second and a 197-second wait for the first word are both the moving dragging the time. Look at it that way, and the time mostly goes to waiting on data, not to computing.
+
+## Where the numbers come from, and can you trust them
+
+The video only gave this one sentence. The blog version goes further.
+
+The engine running the model, Axel Engine, isn't open source. And the numbers are self-reported. Both points up front, no pretending otherwise.
+
+In their favor, they published receipts: the prompts, the outputs, and the checksums are all attached, and they check out. So the numbers aren't made up — there's evidence behind them. But nobody can reproduce the run, because the engine is closed source and almost nobody has that machine.
+
+So my judgment is: it looks real. Beyond that, I won't vouch for it. Next time you see "one card runs some huge model," scroll to the hardware section first. Where the model actually lives, and what else is stuffed in the machine — that tells you most of what you need to know.
+
+One more time on those two cost numbers: the whole machine at $30,000 and up, memory at about $26,000 — both community estimates, not official prices. Don't quote them as prices.
+
+## What it means for a normal person
+
+Honestly: you don't have a machine with 468GB of memory, and building one costs $30,000 and up. This isn't a setup for normal people.
+
+But the useful thing here is a way to judge. Next time you see a headline like "one card runs a huge model," ask three questions: how big is the model, how big is the VRAM, and where does the rest live? Line up those three numbers and you'll see right away whether the headline is hiding something.
+
+So how should a normal person actually use a large model? Same answer as the end of the video: just buy the API. I ran the numbers against DeepSeek's official price list. V4.1 Flash off-peak is $0.15 per million input tokens and $0.60 per million output tokens. Assuming a 50/50 input-output split, $30,000 buys about 80 billion tokens. At 10 million tokens a day — already heavy use — that lasts 22 years. And that doesn't count the machine's electricity or depreciation. Even if you pay peak prices across the board, double the rates, it still lasts 11 years. The conclusion doesn't change.
+
+Local deployment fits people with specific needs — data that can't leave the internal network, or usage so large that the API costs more. For most people, the API is cheaper and less hassle.
+
+If you just want to play with local models, there's a way in. Not 748B — small models. 7B, 14B, that range. A normal GPU runs those fine, and you can do a local knowledge base or offline Q&A with them. The local video generation tool from episode one took exactly that route: small models plus local code, no big money burned.
+
+## Three common misreadings
+
+First, "a 4090 runs 748B" doesn't mean your 4090 can run it. Your card is the same card, but you don't have the 468GB of memory or that server CPU. The one card in the headline sits on top of a $30,000 machine.
+
+Second, "memory instead of VRAM" isn't free. Memory holds the model, but moving it costs time, and speed takes the hit. 79 tokens a second and a 197-second wait for the first word — that's the price.
+
+Third, don't just compare 510GB against 24GB and call it a day. An MoE model only uses a small part at a time, so the amount actually moved is much smaller than the total. Numbers need the structure behind them. Size alone misleads.
+
+## Numbers you can copy
+
+These numbers are here for you to check against. The source is Axel Labs' demo post from December 3, 2026, original here: [DeepSeek-V4.1-Flash on One RTX 4090](https://axel-labs.com/research/deepseek-v4-1-flash-on-one-rtx-4090). The two cost lines are marked as community estimates — don't quote them as official prices.
+
+<Image src={ep02Datacard} alt="Four key numbers: model 510GB, GPU 24GB, memory 468GB, whole machine $30,000 and up; speed: long code 79 tokens a second, short questions 42.8, retrieval waits 197 seconds for the first word" />
+
+*Four key numbers plus the speed section. Screenshot it if you like.*
+
+| Item | Number | Note |
+| --- | --- | --- |
+| The whole model | 510GB | Official weights, FP8+MXFP4, no further quantization |
+| The GPU has | 24GB | RTX 4090, actually using 22.7GB |
+| The model really lives in memory | 468GB | 468.1 GiB resident, 0 swap |
+| Whole machine | $30,000 and up | Community estimate |
+| Of which memory, about | $26,000 | Community estimate |
+| Long code generation | 79 tokens/sec | 6,862 tokens, 91.61 seconds, thinking off |
+| Short questions, average | 42.8 tokens/sec | Average of 18 short requests |
+| 128K retrieval, first word | 197 seconds | Thinking mode on |
+
+Next time you see a "one card runs a huge model" headline, take this table with you. First ask how big the model is, how big the VRAM is, and where the rest lives. Then ask what the speed is, and how long the first word takes. Five questions, and you'll know whether the headline is hiding something.
+
+Same question as the end of the video: a $30,000 machine to run a 748B at home — would you buy it? I'll most likely just keep buying the API. Let me know in the comments.
