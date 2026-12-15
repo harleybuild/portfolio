@@ -1,0 +1,120 @@
+---
+title: "Read-Only, They Said. Then MCP Ran Commands on Your Machine"
+description: "You asked an AI to look at someone else's code. It may have run commands with your account instead. Two public MCP flaws, and five checks you can do now."
+pubDatetime: 2026-12-15T00:00:00Z
+tags: ["MCP", "AI安全", "AI工具"]
+---
+
+import VideoEmbed from "@/components/VideoEmbed.astro";
+
+<VideoEmbed platform="youtube" id="ecSg00MvGXk" title="Read-only, they said. Then MCP ran commands with your account" />
+
+You ask an AI to take a look at someone else's code. Read-only, you said. Look, don't touch.
+
+Then it runs commands on your machine. With your account.
+
+I'm not making this up to scare you. On December 3, the security firm Alt published a study of MCP server flaws called "MCP Turns Two." This episode breaks it down. The video moves fast, so this post lays out the mechanism and the checklist in full. You can run through your own tools as you read.
+
+Conclusion first, in case you leave halfway: the problem isn't how smart the AI is. It's permissions. Whatever access you hand a tool, a flaw in that tool can borrow. Before connecting a new one, ask whose account it runs as, what of yours it can touch, and how fast you can shut it off. If you can't answer those three, don't connect it yet.
+
+## What MCP actually is
+
+One line: MCP is an open standard for connecting AI apps to external tools and data.
+
+The official analogy is USB-C. Every tool used to have its own plug. Now there's one socket. And it doesn't only connect to your computer. Databases, cloud services, internal company systems all plug in the same way.
+
+It also doesn't run on every chat. MCP shows up when you connect a tool. Plain conversation with no tools attached has nothing to do with this post.
+
+Here's the part that matters: many MCP tools run under your current account's identity. The system checks permissions, and the permissions it checks are yours. What the tool can do starts with what you can do.
+
+Most days that's fine. Convenient, even. Then the tool itself has a flaw, and the math changes. An attacker doesn't need your password. They just borrow the tool's hands.
+
+## Case one: the official Git tool, triggered by reading
+
+The official MCP Git server had 3 flaws. Two of them can be triggered with read-only tools alone.
+
+Read-only sounds safe. Look at the repo, look at commits, look at files. Under the right conditions, that act of looking walks all the way to running commands, with the system account permissions of whoever runs the server. In plain terms, yours.
+
+One condition needs stating clearly, because I don't want to oversell the scare: it takes an old version of the tool plus opening a repo of unknown origin. Reading just any code won't get you. Your own repos and sources you trust are not the issue.
+
+But that condition is an everyday scene. Pull down a stranger's repo and ask the AI to look it over. People do this all the time. Something is planted in the repo, the tool is out of date, and you thought you only took a look.
+
+How did the official side respond? The 2026.12.5 release fixed 32 security advisories across all the reference servers. The Git tool alone accounted for 20 of them, 5 at the highest severity. Then in 2026.12.11, they changed the model outright: instead of trying to defend against hostile repos, it's now a trusted-repo model. The maintainer's point is blunt. Only point the tool at repos you trust.
+
+My summary of that: patches alone couldn't hold the line, so they drew a red line instead. That sentence is mine, not theirs. Their version is simply to only open trusted repos.
+
+So the action here is simple. Get the Git tool to 2026.12.11 or newer. If you can't tell where a strange repo came from, don't let the AI open it.
+
+## Case two: a cloud access card that never checks the name
+
+The second one lives in the cloud. AWS API MCP Server, tracked as CVE-2026-115413.
+
+Think of it as an access card. When you swipe, the system checks whether the card is real and unexpired. It never checks who the card was issued to. The technical term is failing to validate the token's audience. A token issued to another app in the same tenant will authenticate just fine.
+
+Researchers demonstrated what follows: create a Lambda and run it with the server's cloud account permissions. Whose account does it run under? Yours. Whose bill? Also yours.
+
+Scope matters here too. The default local setup is not affected. The exposed deployments are the ones with remote OAuth login turned on. Running it locally on your own machine, no remote login, and this one mostly isn't about you. Put the service on the internet with remote login enabled, and now you should care.
+
+The fix is version 1.6.0 or newer, and upgrading alone isn't enough. You also need to configure the audience or client ID. After updating, actually look at the config. Don't assume one click finished the job.
+
+## Two cases, one root
+
+In the Git case, the tool borrows your system account. In the AWS case, a token borrows your cloud account. One is local, one is in the cloud. The root is the same: the identity boundary was never drawn clearly.
+
+You think you granted a small permission. Read-only. Just a look. The system, meanwhile, recognizes your whole identity. The gap between those two is where flaws get in.
+
+In the video I quoted Dario Amodei of Anthropic on CBS's 60 Minutes. He said there's no one specific bug to fix in AI safety. That was his exact phrase.
+
+It fits here. This isn't one tool with one bad line of code, fixed once and done. As long as tools work by borrowing your identity, new openings will show up. What you control is how much you hand over.
+
+## Five checks you can do now
+
+In order. The first two are the urgent ones.
+
+```text
+Before connecting an AI tool
+
+1. Update first
+   Git tool to 2026.12.11 or newer
+   AWS API MCP Server to 1.6.0 or newer, with audience or client ID configured
+
+2. Check where strange code came from
+   Unknown repo? Find out whose it is and what it does
+   Can't tell? Don't let the AI open it
+
+3. Turn off tools you don't use
+   Installed and unused is not the same as harmless
+   Leaving it there is leaving a door open for nothing
+
+4. Don't bind your main account directly
+   Use a secondary account when you can
+   Read-only access beats read-write-delete
+
+5. Put authentication on internal systems
+   Tools that reach your internal network shouldn't run naked
+   No unauthenticated entry points exposed directly
+```
+
+Number 3 is the one people skip. Installing tools feels productive. Uninstalling them never crosses anyone's mind. The longer the tool list, the more doors you're watching. Clean it out once in a while. It takes minutes.
+
+Number 4 is about habit. Your main account has the most access, so binding everything to it is the most convenient, and the blast radius is the biggest. A separate account for tools, or read-only where possible, costs a little friction and buys some sleep.
+
+## Three questions before you connect anything
+
+After the checklist, keep these three. Run through them before any new tool.
+
+Whose account does it run as? What of mine can it touch? If something goes wrong, how fast can I shut it off?
+
+The third one matters most. A tool you can't turn off deserves a second thought, however good it is. When something actually breaks, you won't have time to hunt through settings pages.
+
+How many tools have you connected to your AI so far? Drop the number in the comments. I'd bet plenty of people are like me: never counted while installing, then surprised by the length of the list when they finally look.
+
+## Sources
+
+- Alt's official blog, "MCP Turns Two. What's an Agent's Tool Worth to an Attacker?", published 2026-12-03
+- CVE-2026-115413, the AWS API MCP Server token audience issue
+- AWS Security Bulletin 2026-152-AWS
+- MCP reference servers release notes, versions 2026.12.5 and 2026.12.11
+- Dario Amodei on CBS 60 Minutes, aired the evening of 2026-12-13 US Eastern
+
+No attack walkthroughs in this post. Mechanism explained, checklist handed over, the rest is yours to check. Tools are for getting work done. Don't let one take your account along for the ride.
