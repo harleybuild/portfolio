@@ -1,17 +1,20 @@
 ---
-title: "Read-Only, They Said. Then MCP Ran Commands on Your Machine"
-description: "You asked an AI to look at someone else's code. It may have run commands with your account instead. Two public MCP flaws, and five checks you can do now."
+title: "Read-Only, They Said. Then MCP Ran Commands: Two Security Flaws and Five Checks"
+description: "The official Git tool could be triggered into running commands by reading alone, and an AWS cloud token never checked who it was issued to. Trigger conditions, blast radius, and five checks for your own MCP setup."
 pubDatetime: 2026-12-15T00:00:00Z
 tags: ["MCP", "AI安全", "AI工具"]
+ogImage: "../../../assets/blog/mcp-cover-16x9.png"
 ---
 
 import VideoEmbed from "@/components/VideoEmbed.astro";
+import { Image } from "astro:assets";
+import mcpCover from "@/assets/blog/mcp-cover-16x9.png";
 
 <VideoEmbed platform="youtube" id="ecSg00MvGXk" title="Read-only, they said. Then MCP ran commands with your account" />
 
-You ask an AI to take a look at someone else's code. Read-only, you said. Look, don't touch.
+<Image src={mcpCover} alt="Episode cover: read-only, they said, then it ran commands" />
 
-Then it runs commands on your machine. With your account.
+You ask an AI to take a look at someone else's code, read-only, look don't touch, and it runs commands on your machine with your account. The conditions up front: an old tool version, and a repo of unknown origin. It takes both.
 
 I'm not making this up to scare you. On December 3, the security firm Alt published a study of MCP server flaws called "MCP Turns Two." This episode breaks it down. The video moves fast, so this post lays out the mechanism and the checklist in full. You can run through your own tools as you read.
 
@@ -63,51 +66,41 @@ In the Git case, the tool borrows your system account. In the AWS case, a token 
 
 You think you granted a small permission. Read-only. Just a look. The system, meanwhile, recognizes your whole identity. The gap between those two is where flaws get in.
 
-In the video I quoted Dario Amodei of Anthropic on CBS's 60 Minutes. He said there's no one specific bug to fix in AI safety. That was his exact phrase.
-
-It fits here. This isn't one tool with one bad line of code, fixed once and done. As long as tools work by borrowing your identity, new openings will show up. What you control is how much you hand over.
+Borrowing Dario Amodei's line from CBS's 60 Minutes to mark the boundary: there's no one specific bug in AI safety. A patch closes this opening, not the pattern of tools working under your identity. What you control is how much you hand over.
 
 ## Five checks you can do now
 
 In order. The first two are the urgent ones.
 
 ```text
-Before connecting an AI tool
+# Read the config, don't go from memory
+# In mcp.json / client settings: which servers are installed, where command points, what tokens sit in env
 
 1. Update first
-   Git tool to 2026.12.11 or newer
-   AWS API MCP Server to 1.6.0 or newer, with audience or client ID configured
+   Git tool 2026.12.11+; AWS API MCP Server 1.6.0+ with audience or client ID configured
+   Restart the client afterwards and confirm no old process is still running
 
 2. Check where strange code came from
-   Unknown repo? Find out whose it is and what it does
+   Repo author, recent commits, whether the remote in .git/config matches
    Can't tell? Don't let the AI open it
 
 3. Turn off tools you don't use
-   Installed and unused is not the same as harmless
-   Leaving it there is leaving a door open for nothing
+   A server left in the config may start with every new session
+   Remove it from the config, don't just toggle it off in the UI
 
 4. Don't bind your main account directly
-   Use a secondary account when you can
-   Read-only access beats read-write-delete
+   Swap tokens for a secondary or read-only one; keep long-lived main-account credentials out of env
 
 5. Put authentication on internal systems
-   Tools that reach your internal network shouldn't run naked
-   No unauthenticated entry points exposed directly
+   Check the listen address: 127.0.0.1 and 0.0.0.0 are not the same thing
+   No unauthenticated entry points exposed beyond your local network
 ```
 
-Number 3 is the one people skip. Installing tools feels productive. Uninstalling them never crosses anyone's mind. The longer the tool list, the more doors you're watching. Clean it out once in a while. It takes minutes.
+Number 3 is the one people skip. Installing feels productive, uninstalling never crosses anyone's mind. Worse, a tool left in the config isn't necessarily asleep: a new client session may start it right back up, so the thing you think you're not using is already running. Read through mcp.json once in a while. It takes minutes.
 
 Number 4 is about habit. Your main account has the most access, so binding everything to it is the most convenient, and the blast radius is the biggest. A separate account for tools, or read-only where possible, costs a little friction and buys some sleep.
 
-## Three questions before you connect anything
-
-After the checklist, keep these three. Run through them before any new tool.
-
-Whose account does it run as? What of mine can it touch? If something goes wrong, how fast can I shut it off?
-
-The third one matters most. A tool you can't turn off deserves a second thought, however good it is. When something actually breaks, you won't have time to hunt through settings pages.
-
-How many tools have you connected to your AI so far? Drop the number in the comments. I'd bet plenty of people are like me: never counted while installing, then surprised by the length of the list when they finally look.
+Once you've run the list, actually change the config. Don't just bookmark it. Then go back to the three questions at the top. If you can answer them, the tool is connected with your eyes open.
 
 ## Sources
 
