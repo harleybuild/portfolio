@@ -5,6 +5,8 @@ pubDatetime: 2026-12-18T16:10:00Z
 tags: ["ai", "agent", "security", "annual-review"]
 draft: false
 ---
+视频：[B站](https://www.bilibili.com/video/BV1zkUYzYEMi/) · [YouTube](https://youtu.be/nbMvp4T1ADg)
+
 
 这是《老雷的AI年度复盘》第 01 期的配套清单。
 

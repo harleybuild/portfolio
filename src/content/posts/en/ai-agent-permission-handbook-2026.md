@@ -5,6 +5,8 @@ pubDatetime: 2026-12-18T16:10:00Z
 tags: ["ai", "agent", "security", "annual-review"]
 draft: false
 ---
+Video: [Bilibili](https://www.bilibili.com/video/BV1zkUYzYEMi/) · [YouTube](https://youtu.be/nbMvp4T1ADg)
+
 
 This is the companion checklist for episode 01 of my 2026 AI Annual Review series.
 
